@@ -11,7 +11,7 @@ import { useStoredState } from '../hooks/useStoredState';
 import { gridClass, gridImageSizes } from '../lib/grid';
 import { supabase } from '../lib/supabase';
 import { useLocale } from '../context/LocaleContext';
-import { localizeProject } from '../lib/localized';
+import { projectTranslationState } from '../lib/localized';
 import type { Project } from '../types';
 import projectsJson from '../assets/json/projects.json';
 
@@ -42,11 +42,12 @@ export default function Projects() {
     }
     supabase
       .from('projects')
-      .select('tags, tags_en, translation_status')
+      .select('*')
       .then(({ data }) => {
         const all = Array.from(new Set((data || []).flatMap((row) => {
-          const project = row as Pick<Project, 'tags' | 'tags_en' | 'translation_status'>;
-          return locale === 'en' && project.translation_status === 'published' && project.tags_en?.length
+          const project = row as Project;
+          const state = projectTranslationState(project, locale);
+          return state.source === 'en' && project.tags_en?.length
             ? project.tags_en
             : project.tags;
         }))).sort();
@@ -78,7 +79,7 @@ export default function Projects() {
         query = query.or(`title.ilike.%${esc}%,title_en.ilike.%${esc}%,description.ilike.%${esc}%,description_en.ilike.%${esc}%`);
       }
       const { data, count } = await query.order('sort_order', { ascending: true }).range(pg.from, pg.to);
-      setProjects(((data || []) as Project[]).map((project) => localizeProject(project, locale)));
+      setProjects((data || []) as Project[]);
       if (count !== null) pg.setTotal(count);
     } else {
       const fallback: Project[] = projectsJson.map((w) => ({

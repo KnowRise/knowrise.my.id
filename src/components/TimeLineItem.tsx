@@ -2,7 +2,7 @@ import { renderRichContent } from '../lib/content';
 import RichContent from './RichContent';
 import type { TimelineItemProps } from '../types';
 
-export default function TimelineItem({ title, period, company, url, description, descriptionFormat = 'markdown', fallbackMessage, direction }: TimelineItemProps) {
+export default function TimelineItem({ title, period, company, url, description, descriptionFormat = 'markdown', fallbackMessage, emptyMessage, direction }: TimelineItemProps) {
   const isRight = direction === 'right';
 
   return (
@@ -38,10 +38,14 @@ export default function TimelineItem({ title, period, company, url, description,
         {fallbackMessage && (
           <p className="text-[10px] italic mt-3" style={{ color: 'var(--text-muted)' }}>{fallbackMessage}</p>
         )}
-        <RichContent
-          className="rich-content text-sm mt-3"
-          html={renderRichContent(description, descriptionFormat)}
-        />
+        {emptyMessage ? (
+          <p className="text-[10px] italic mt-3" style={{ color: 'var(--text-muted)' }}>{emptyMessage}</p>
+        ) : (
+          <RichContent
+            className="rich-content text-sm mt-3"
+            html={renderRichContent(description, descriptionFormat)}
+          />
+        )}
       </div>
     </div>
   );

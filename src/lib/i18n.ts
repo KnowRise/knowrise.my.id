@@ -54,6 +54,9 @@ const idMessages = {
 
   'home.downloadCv': 'Unduh CV',
   'common.fallback': 'Terjemahan bahasa Inggris belum tersedia. Menampilkan versi Indonesia.',
+  'common.fallbackId': 'Terjemahan bahasa Indonesia belum tersedia. Menampilkan versi Inggris.',
+  'common.emptyContent': 'Belum ada konten yang tersedia.',
+  'common.untitled': 'Tanpa judul',
   'common.loading': 'Memuat…',
   'view.label': 'Tampilan',
   'view.alternating': 'Kanan-kiri',
@@ -78,6 +81,8 @@ const idMessages = {
   'blog.notFoundDesc': 'Mungkin artikel ini belum dipublish atau slug-nya salah.',
   'blog.notFoundLink': '← Kembali ke Blog',
   'blog.fallback': 'Terjemahan bahasa Inggris belum tersedia. Menampilkan versi Indonesia.',
+  'blog.fallbackId': 'Terjemahan bahasa Indonesia belum tersedia. Menampilkan versi Inggris.',
+  'blog.emptyContent': 'Belum ada konten yang tersedia.',
 
   'projects.title': 'Proyek Saya',
   'projects.subtitle': 'Kumpulan proyek yang sudah aku kerjakan.',
@@ -88,6 +93,8 @@ const idMessages = {
   'projects.empty': 'Belum ada proyek untuk ditampilkan.',
   'projects.detail': 'Lihat Detail →',
   'projects.fallback': 'Terjemahan bahasa Inggris belum tersedia. Menampilkan versi Indonesia.',
+  'projects.fallbackId': 'Terjemahan bahasa Indonesia belum tersedia. Menampilkan versi Inggris.',
+  'projects.emptyContent': 'Belum ada konten yang tersedia.',
 
   'experience.title': 'Perjalanan Saya',
   'experience.work': 'Pengalaman Kerja',
@@ -97,6 +104,8 @@ const idMessages = {
   'experience.noResults': 'Tidak ada hasil untuk "{q}".',
   'experience.empty': 'Belum ada data untuk ditampilkan.',
   'experience.fallback': 'Terjemahan bahasa Inggris belum tersedia. Menampilkan versi Indonesia.',
+  'experience.fallbackId': 'Terjemahan bahasa Indonesia belum tersedia. Menampilkan versi Inggris.',
+  'experience.emptyContent': 'Belum ada konten yang tersedia.',
 
   'skills.title': 'Keahlian & Tech Stack',
   'skills.subtitle': 'Teknologi yang aku pakai sehari-hari, dan yang sedang aku pelajari.',
@@ -115,6 +124,8 @@ const idMessages = {
   'hki.document': 'Dokumen',
   'hki.detail': 'Detail',
   'hki.fallback': 'Terjemahan bahasa Inggris belum tersedia. Menampilkan versi Indonesia.',
+  'hki.fallbackId': 'Terjemahan bahasa Indonesia belum tersedia. Menampilkan versi Inggris.',
+  'hki.emptyContent': 'Belum ada konten yang tersedia.',
   'hki.type.patent': 'Paten',
   'hki.type.copyright_creator': 'Hak Cipta',
   'hki.type.copyright_software': 'Hak Cipta Perangkat Lunak',
@@ -186,6 +197,9 @@ const enMessages: Record<MessageKey, string> = {
 
   'home.downloadCv': 'Download CV',
   'common.fallback': 'English translation is not available yet. Showing the Indonesian version.',
+  'common.fallbackId': 'Indonesian translation is not available yet. Showing the English version.',
+  'common.emptyContent': 'No content available yet.',
+  'common.untitled': 'Untitled',
   'common.loading': 'Loading…',
   'view.label': 'View',
   'view.alternating': 'Alternating',
@@ -210,6 +224,8 @@ const enMessages: Record<MessageKey, string> = {
   'blog.notFoundDesc': 'This article may not be published yet, or the slug is wrong.',
   'blog.notFoundLink': '← Back to Blog',
   'blog.fallback': 'English translation is not available yet. Showing the Indonesian version.',
+  'blog.fallbackId': 'Indonesian translation is not available yet. Showing the English version.',
+  'blog.emptyContent': 'No content available yet.',
 
   'projects.title': 'My Projects',
   'projects.subtitle': 'A collection of projects I have worked on.',
@@ -220,6 +236,8 @@ const enMessages: Record<MessageKey, string> = {
   'projects.empty': 'No projects to show yet.',
   'projects.detail': 'View Details →',
   'projects.fallback': 'English translation is not available yet. Showing the Indonesian version.',
+  'projects.fallbackId': 'Indonesian translation is not available yet. Showing the English version.',
+  'projects.emptyContent': 'No content available yet.',
 
   'experience.title': 'My Journey',
   'experience.work': 'Work Experience',
@@ -229,6 +247,8 @@ const enMessages: Record<MessageKey, string> = {
   'experience.noResults': 'No results for "{q}".',
   'experience.empty': 'No data to show yet.',
   'experience.fallback': 'English translation is not available yet. Showing the Indonesian version.',
+  'experience.fallbackId': 'Indonesian translation is not available yet. Showing the English version.',
+  'experience.emptyContent': 'No content available yet.',
 
   'skills.title': 'Skills & Tech Stack',
   'skills.subtitle': 'Technologies I work with day-to-day, and what I am currently learning.',
@@ -247,6 +267,8 @@ const enMessages: Record<MessageKey, string> = {
   'hki.document': 'Document',
   'hki.detail': 'Detail',
   'hki.fallback': 'English translation is not available yet. Showing the Indonesian version.',
+  'hki.fallbackId': 'Indonesian translation is not available yet. Showing the English version.',
+  'hki.emptyContent': 'No content available yet.',
   'hki.type.patent': 'Patent',
   'hki.type.copyright_creator': 'Copyright',
   'hki.type.copyright_software': 'Software Copyright',

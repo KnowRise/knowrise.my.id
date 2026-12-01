@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faInstagram, faGithub } from '@fortawesome/free-brands-svg-icons';
 import { supabase } from '../lib/supabase';
 import { useLocale } from '../context/LocaleContext';
-import { localizeProfile, profileTranslationAvailable } from '../lib/localized';
+import { localizeProfile, profileTranslationState } from '../lib/localized';
 import { renderRichContent } from '../lib/content';
 import RichContent from '../components/RichContent';
 import type { Profile } from '../types';
@@ -43,7 +43,14 @@ export default function Home() {
   }, []);
 
   const localizedProfile = localizeProfile(profile, locale);
-  const translationAvailable = profileTranslationAvailable(profile, locale);
+  const state = profileTranslationState(profile, locale);
+  const notice = state.empty
+    ? t('common.emptyContent')
+    : state.missing === 'id'
+      ? t('common.fallbackId')
+      : state.missing === 'en'
+        ? t('common.fallback')
+        : null;
 
   return (
     <div className="flex flex-col gap-10 py-14 page-in">
@@ -60,13 +67,17 @@ export default function Home() {
             </h2>
           </div>
           
-          {!translationAvailable && (
-            <p className="text-xs italic" style={{ color: 'var(--text-muted)' }}>{t('common.fallback')}</p>
+          {notice && !state.empty && (
+            <p className="text-xs italic" style={{ color: 'var(--text-muted)' }}>{notice}</p>
           )}
-          <RichContent
-            className="rich-content text-sm md:text-base"
-            html={renderRichContent(localizedProfile.bio, localizedProfile.bio_format)}
-          />
+          {state.empty ? (
+            <p className="text-sm italic" style={{ color: 'var(--text-muted)' }}>{notice}</p>
+          ) : (
+            <RichContent
+              className="rich-content text-sm md:text-base"
+              html={renderRichContent(localizedProfile.bio, localizedProfile.bio_format)}
+            />
+          )}
 
           {/* Social + CV */}
           <div className="flex flex-wrap gap-3 items-center mt-2">

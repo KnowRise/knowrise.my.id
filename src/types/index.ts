@@ -210,6 +210,7 @@ export interface TimelineItemProps {
   description: string;
   descriptionFormat?: ContentFormat;
   fallbackMessage?: string | null;
+  emptyMessage?: string | null;
   direction: 'left' | 'right';
 }
 

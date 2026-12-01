@@ -12,7 +12,7 @@ import { useStoredState } from '../hooks/useStoredState';
 import { GRID_COLUMN_OPTIONS, gridClass, gridImageSizes, type GridColumns } from '../lib/grid';
 import { supabase } from '../lib/supabase';
 import { useLocale } from '../context/LocaleContext';
-import { localizeBlog } from '../lib/localized';
+import { blogTranslationState } from '../lib/localized';
 import type { BlogPost } from '../types';
 
 export default function Blog() {
@@ -35,14 +35,13 @@ export default function Blog() {
     if (!supabase) return;
     supabase
       .from('blogs')
-      .select('tags, tags_en, translation_status')
+      .select('*')
       .eq('is_published', true)
       .then(({ data }) => {
         const all = Array.from(new Set((data || []).flatMap((r) => {
-          const row = r as Pick<BlogPost, 'tags' | 'tags_en' | 'translation_status'>;
-          return locale === 'en' && row.translation_status === 'published' && row.tags_en?.length
-            ? row.tags_en
-            : row.tags;
+          const row = r as BlogPost;
+          const state = blogTranslationState(row, locale);
+          return state.source === 'en' && row.tags_en?.length ? row.tags_en : row.tags;
         }))).sort();
         setTags(all);
       });
@@ -75,7 +74,7 @@ export default function Blog() {
       // NULLS FIRST, yang membuat post tanpa published_at mendongkar di
       // urutan paling atas.
       const { data, count } = await query.order('published_at', { ascending: false, nullsFirst: false }).range(pg.from, pg.to);
-      setPosts(((data || []) as BlogPost[]).map((post) => localizeBlog(post, locale)));
+      setPosts((data || []) as BlogPost[]);
       if (count !== null) pg.setTotal(count);
     } else {
       setPosts([]);

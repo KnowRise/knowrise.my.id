@@ -11,7 +11,7 @@ import { GRID_COLUMN_OPTIONS, gridClass, type GridColumns } from '../lib/grid';
 import { supabase } from '../lib/supabase';
 import { useLocale } from '../context/LocaleContext';
 import { dateLocale, type MessageKey } from '../lib/i18n';
-import { hkiTranslationAvailable, localizeHki } from '../lib/localized';
+import { hkiTranslationState, localizeHki } from '../lib/localized';
 import { renderRichContent } from '../lib/content';
 import RichContent from '../components/RichContent';
 import type { HkiEntry } from '../types';
@@ -54,7 +54,7 @@ export default function Hki() {
         query = query.or(`title.ilike.%${esc}%,title_en.ilike.%${esc}%,type.ilike.%${esc}%,status.ilike.%${esc}%,status_en.ilike.%${esc}%,holder.ilike.%${esc}%,holder_en.ilike.%${esc}%,description.ilike.%${esc}%,description_en.ilike.%${esc}%`);
       }
       const { data, count } = await query.order('sort_order', { ascending: true }).range(pg.from, pg.to);
-      setItems(((data || []) as HkiEntry[]).map((item) => localizeHki(item, locale)));
+      setItems((data || []) as HkiEntry[]);
       if (count !== null) pg.setTotal(count);
     } else {
       setItems([]);
@@ -94,7 +94,15 @@ export default function Hki() {
             {pageItems.map((item) => {
             const typeMeta = TYPE_META[item.type];
             const typeInfo = typeMeta ? { label: t(typeMeta.key), icon: typeMeta.icon } : { label: item.type, icon: '📄' };
-            const translationAvailable = hkiTranslationAvailable(item, locale);
+            const view = localizeHki(item, locale);
+            const state = hkiTranslationState(item, locale);
+            const notice = state.empty
+              ? t('hki.emptyContent')
+              : state.missing === 'id'
+                ? t('hki.fallbackId')
+                : state.missing === 'en'
+                  ? t('hki.fallback')
+                  : null;
             return (
               <div
                 key={item.id}
@@ -106,11 +114,11 @@ export default function Hki() {
                   <span className="text-2xl">{typeInfo.icon}</span>
                   <div className="flex-1">
                     <h3 className="font-bold font-montserrat" style={{ color: 'var(--text-primary)' }}>
-                      {item.title}
+                      {view.title || t('common.untitled')}
                     </h3>
                     <p className="text-xs font-semibold mt-1" style={{ color: 'var(--green)' }}>
                       {typeInfo.label}
-                      {item.status && ` · ${item.status}`}
+                      {view.status && ` · ${view.status}`}
                     </p>
                   </div>
                 </div>
@@ -121,23 +129,25 @@ export default function Hki() {
                       <span className="font-semibold">{t('hki.registration')}:</span> {item.registration_number}
                     </p>
                   )}
-                  {item.holder && (
-                    <p style={{ color: 'var(--text-secondary)' }}>
-                      <span className="font-semibold">{t('hki.holder')}:</span> {item.holder}
-                    </p>
-                  )}
+                   {view.holder && (
+                     <p style={{ color: 'var(--text-secondary)' }}>
+                       <span className="font-semibold">{t('hki.holder')}:</span> {view.holder}
+                     </p>
+                   )}
                   {item.grant_date && (
                     <p style={{ color: 'var(--text-secondary)' }}>
                       <span className="font-semibold">{t('hki.date')}:</span> {new Date(item.grant_date).toLocaleDateString(dateLocale(locale), { day: 'numeric', month: 'long', year: 'numeric' })}
                     </p>
                   )}
-                  {!translationAvailable && (
-                    <p className="pt-1 text-[10px] italic" style={{ color: 'var(--text-muted)' }}>{t('hki.fallback')}</p>
+                  {notice && !state.empty && (
+                    <p className="pt-1 text-[10px] italic" style={{ color: 'var(--text-muted)' }}>{notice}</p>
                   )}
-                  {item.description && (
+                  {state.empty ? (
+                    <p className="pt-1 text-[10px] italic" style={{ color: 'var(--text-muted)' }}>{notice}</p>
+                  ) : view.description && (
                     <RichContent
                       className="rich-content pt-1 text-sm"
-                      html={renderRichContent(item.description, item.description_format)}
+                      html={renderRichContent(view.description, view.description_format)}
                     />
                   )}
                 </div>

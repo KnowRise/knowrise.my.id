@@ -8,7 +8,7 @@ import { usePagination } from '../hooks/usePagination';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { supabase } from '../lib/supabase';
 import { useLocale } from '../context/LocaleContext';
-import { educationTranslationAvailable, localizeEducation, localizeWork, workTranslationAvailable } from '../lib/localized';
+import { educationTranslationState, localizeEducation, localizeWork, workTranslationState } from '../lib/localized';
 import type { WorkExperience, Education } from '../types';
 
 // Static fallbacks
@@ -49,8 +49,8 @@ export default function Experience() {
           wq.order('sort_order', { ascending: true }).range(workPg.from, workPg.to),
           eq.order('sort_order', { ascending: true }).range(eduPg.from, eduPg.to),
         ]);
-        setWorkExperiences(((workData || []) as WorkExperience[]).map((item) => localizeWork(item, locale)));
-        setEducationHistory(((eduData || []) as Education[]).map((item) => localizeEducation(item, locale)));
+        setWorkExperiences((workData || []) as WorkExperience[]);
+        setEducationHistory((eduData || []) as Education[]);
         if (wCount !== null) workPg.setTotal(wCount);
         if (eCount !== null) eduPg.setTotal(eCount);
       } else {
@@ -148,23 +148,35 @@ export default function Experience() {
           </p>
         ) : (
           <div>
-            {pageItems.map((exp, index) => (
-              <TimelineItem
-                key={exp.id}
-                period={exp.period}
-                title={exp.title}
-                company={isWork ? (exp as WorkExperience).company : (exp as Education).institution}
-                url={isWork ? (exp as WorkExperience).company_url : (exp as Education).institution_url}
-                description={exp.description}
-                descriptionFormat={exp.description_format}
-                fallbackMessage={locale === 'en' && (isWork
-                  ? !workTranslationAvailable(exp as WorkExperience, locale)
-                  : !educationTranslationAvailable(exp as Education, locale))
-                  ? t('experience.fallback')
-                  : null}
-                direction={index % 2 === 0 ? 'right' : 'left'}
-              />
-            ))}
+            {pageItems.map((exp, index) => {
+              const view = isWork
+                ? localizeWork(exp as WorkExperience, locale)
+                : localizeEducation(exp as Education, locale);
+              const state = isWork
+                ? workTranslationState(exp as WorkExperience, locale)
+                : educationTranslationState(exp as Education, locale);
+              const notice = state.empty
+                ? t('experience.emptyContent')
+                : state.missing === 'id'
+                  ? t('experience.fallbackId')
+                  : state.missing === 'en'
+                    ? t('experience.fallback')
+                    : null;
+              return (
+                <TimelineItem
+                  key={exp.id}
+                  period={view.period}
+                  title={view.title || t('common.untitled')}
+                  company={isWork ? (view as WorkExperience).company : (view as Education).institution}
+                  url={isWork ? (view as WorkExperience).company_url : (view as Education).institution_url}
+                  description={view.description}
+                  descriptionFormat={view.description_format}
+                  fallbackMessage={state.empty ? null : notice}
+                  emptyMessage={state.empty ? notice : null}
+                  direction={index % 2 === 0 ? 'right' : 'left'}
+                />
+              );
+            })}
           </div>
         )}
       </div>
