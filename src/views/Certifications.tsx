@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Loader2, BadgeCheck, ExternalLink, Columns2, Columns3, Rows3 } from 'lucide-react';
+import { BadgeCheck, ExternalLink, Columns2, Columns3, Rows3 } from 'lucide-react';
 import PaginationControls from '../components/PaginationControls';
 import SearchInput from '../components/SearchInput';
 import ViewToggle, { type ViewOption } from '../components/ViewToggle';
@@ -83,7 +83,7 @@ export default function Certifications() {
       )}
 
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin" style={{ color: 'var(--green)' }} /></div>
+        <div className="flex justify-center py-16" role="status" aria-live="polite"><span className="inline-block animate-spin text-4xl leading-none select-none" aria-hidden="true">🌀</span><span className="sr-only">Loading</span></div>
       ) : items.length === 0 ? (
         <div className="text-center py-16" style={{ color: 'var(--text-muted)' }}>
           <BadgeCheck className="w-10 h-10 mx-auto mb-3" />

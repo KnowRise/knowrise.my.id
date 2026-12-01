@@ -19,7 +19,6 @@ import {
   Link as LinkIcon,
   List,
   ListOrdered,
-  Loader2,
   Quote,
   Redo2,
   Underline as UnderlineIcon,
@@ -197,7 +196,7 @@ export default function RichTextEditor({
   if (!editor) {
     return (
       <div className="flex items-center justify-center border rounded-xl" style={{ minHeight, borderColor: 'var(--input-border)' }}>
-        <Loader2 className="w-5 h-5 animate-spin" style={{ color: 'var(--green)' }} />
+        <span className="inline-block animate-spin text-xl leading-none select-none" aria-hidden="true">🌀</span>
       </div>
     );
   }
@@ -224,7 +223,7 @@ export default function RichTextEditor({
         {divider}
         <ToolbarButton title="Link" active={editor.isActive('link')} onClick={setLink}><LinkIcon className="w-4 h-4" /></ToolbarButton>
         <ToolbarButton title="Upload gambar (bisa banyak)" disabled={uploading} onClick={() => fileRef.current?.click()}>
-          {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}
+          {uploading ? <span className="inline-block animate-spin text-base leading-none select-none" aria-hidden="true">🌀</span> : <ImageIcon className="w-4 h-4" />}
         </ToolbarButton>
         {divider}
         <ToolbarButton title="Undo" disabled={!editor.can().undo()} onClick={() => editor.chain().focus().undo().run()}><Undo2 className="w-4 h-4" /></ToolbarButton>

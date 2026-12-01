@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { Loader2, UploadCloud, FileText, X } from 'lucide-react';
+import { UploadCloud, FileText, X } from 'lucide-react';
 import { MEDIA_BUCKET, deleteFile, type MediaFolder } from '../lib/storage';
 import { prepareAndUploadFile } from '../lib/uploadImage';
 import { supabase } from '../lib/supabase';
@@ -82,7 +82,7 @@ export default function FileUploader({
       >
         {uploading ? (
           <>
-            <Loader2 className="w-6 h-6 animate-spin" style={{ color: 'var(--green)' }} />
+            <span className="inline-block animate-spin text-2xl leading-none select-none" aria-hidden="true">🌀</span>
             Uploading &amp; compressing...
           </>
         ) : (

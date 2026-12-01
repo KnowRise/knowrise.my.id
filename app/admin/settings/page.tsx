@@ -4,7 +4,7 @@ import AdminSidebar from '../../../src/components/AdminSidebar';
 import AdminToast from '../../../src/components/AdminToast';
 import { getSettings, updateSettings, MENU_KEYS, menuLabelFull, DEFAULT_SETTINGS } from '../../../src/lib/settings';
 import type { MenuKey, MenuVisibility, Settings } from '../../../src/types';
-import { Save, Loader2, Eye, FileJson } from 'lucide-react';
+import { Save, Eye, FileJson } from 'lucide-react';
 
 export default function SettingsAdmin() {
   const [settings, setSettings] = useState<Settings['data'] | null>(null);
@@ -80,7 +80,7 @@ export default function SettingsAdmin() {
         </header>
 
         {loading ? (
-          <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin" style={{ color: 'var(--green)' }} /></div>
+          <div className="flex justify-center py-16"><span className="inline-block animate-spin text-4xl leading-none select-none" aria-hidden="true">🌀</span></div>
         ) : (
           <>
             {/* Menu Visibility */}
@@ -123,7 +123,7 @@ export default function SettingsAdmin() {
                   className="px-5 py-2 rounded-lg font-bold flex items-center gap-2 disabled:opacity-70"
                   style={{ background: 'var(--btn-active)', color: 'var(--btn-active-text)' }}
                 >
-                  {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                  {saving ? <span className="inline-block animate-spin text-base leading-none select-none" aria-hidden="true">🌀</span> : <Save className="w-4 h-4" />}
                   Simpan Visibilitas
                 </button>
               </div>
@@ -153,7 +153,7 @@ export default function SettingsAdmin() {
                   className="px-5 py-2 rounded-lg font-bold flex items-center gap-2 disabled:opacity-70"
                   style={{ background: 'var(--btn-active)', color: 'var(--btn-active-text)' }}
                 >
-                  {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                  {saving ? <span className="inline-block animate-spin text-base leading-none select-none" aria-hidden="true">🌀</span> : <Save className="w-4 h-4" />}
                   Simpan JSON
                 </button>
               </div>

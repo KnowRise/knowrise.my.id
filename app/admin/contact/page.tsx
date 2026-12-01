@@ -9,7 +9,7 @@ import { useResourceControls } from '../../../src/hooks/useResourceControls';
 import { bulkDeleteByIds } from '../../../src/lib/bulkDelete';
 import PaginationControls from '../../../src/components/PaginationControls';
 import AdminListToolbar from '../../../src/components/AdminListToolbar';
-import { Trash2, Loader2, Mail, Calendar, User, ArrowUpDown } from 'lucide-react';
+import { Trash2, Mail, Calendar, User, ArrowUpDown } from 'lucide-react';
 import type { ContactMessage } from '../../../src/types';
 
 export default function ContactAdmin() {
@@ -116,7 +116,7 @@ export default function ContactAdmin() {
           </header>
 
           {loading ? (
-             <div className="flex justify-center py-10"><Loader2 className="w-8 h-8 animate-spin text-(--green)" /></div>
+             <div className="flex justify-center py-10"><span className="inline-block animate-spin text-4xl leading-none select-none" aria-hidden="true">🌀</span></div>
           ) : messages.length === 0 ? (
              <div className="p-10 text-center border rounded-2xl flex flex-col items-center gap-4" style={{ borderColor: 'var(--card-border)', color: 'var(--text-muted)' }}>
                 <div className="p-4 rounded-full bg-black/5"><Mail className="w-8 h-8 opacity-50" /></div>

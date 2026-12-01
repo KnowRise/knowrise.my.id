@@ -8,8 +8,12 @@ import type {
   WorkExperience,
 } from '../types';
 
+function isTranslationShown(locale: Locale, status: string): boolean {
+  return locale === 'id' || status === 'published';
+}
+
 function published(locale: Locale, status: string): boolean {
-  return locale === 'en' && status === 'published';
+  return isTranslationShown(locale, status);
 }
 
 export function localizeBlog(post: BlogPost, locale: Locale): BlogPost {
@@ -26,8 +30,7 @@ export function localizeBlog(post: BlogPost, locale: Locale): BlogPost {
 }
 
 export function blogTranslationAvailable(post: BlogPost, locale: Locale): boolean {
-  return locale === 'id'
-    || (post.translation_status === 'published' && Boolean(post.title_en && post.content_en));
+  return isTranslationShown(locale, post.translation_status);
 }
 
 export function localizeProject(project: Project, locale: Locale): Project {
@@ -42,8 +45,7 @@ export function localizeProject(project: Project, locale: Locale): Project {
 }
 
 export function projectTranslationAvailable(project: Project, locale: Locale): boolean {
-  return locale === 'id'
-    || (project.translation_status === 'published' && Boolean(project.title_en && project.description_en));
+  return isTranslationShown(locale, project.translation_status);
 }
 
 export function localizeWork(item: WorkExperience, locale: Locale): WorkExperience {
@@ -58,8 +60,7 @@ export function localizeWork(item: WorkExperience, locale: Locale): WorkExperien
 }
 
 export function workTranslationAvailable(item: WorkExperience, locale: Locale): boolean {
-  return locale === 'id'
-    || (item.translation_status === 'published' && Boolean(item.title_en && item.description_en));
+  return isTranslationShown(locale, item.translation_status);
 }
 
 export function localizeEducation(item: Education, locale: Locale): Education {
@@ -74,8 +75,7 @@ export function localizeEducation(item: Education, locale: Locale): Education {
 }
 
 export function educationTranslationAvailable(item: Education, locale: Locale): boolean {
-  return locale === 'id'
-    || (item.translation_status === 'published' && Boolean(item.title_en && item.description_en));
+  return isTranslationShown(locale, item.translation_status);
 }
 
 export function localizeHki(item: HkiEntry, locale: Locale): HkiEntry {
@@ -91,8 +91,7 @@ export function localizeHki(item: HkiEntry, locale: Locale): HkiEntry {
 }
 
 export function hkiTranslationAvailable(item: HkiEntry, locale: Locale): boolean {
-  return locale === 'id'
-    || (item.translation_status === 'published' && Boolean(item.title_en && item.description_en));
+  return isTranslationShown(locale, item.translation_status);
 }
 
 export function localizeProfile(profile: Profile, locale: Locale): Profile {
@@ -106,6 +105,5 @@ export function localizeProfile(profile: Profile, locale: Locale): Profile {
 }
 
 export function profileTranslationAvailable(profile: Profile, locale: Locale): boolean {
-  return locale === 'id'
-    || (profile.translation_status === 'published' && Boolean(profile.tagline_en && profile.bio_en));
+  return isTranslationShown(locale, profile.translation_status);
 }

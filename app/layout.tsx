@@ -4,6 +4,7 @@ import { ThemeProvider } from '../src/context/ThemeContext';
 import Navbar from '../src/components/Navbar';
 import Footer from '../src/components/Footer';
 import ClientLayoutWrapper from '../src/components/ClientLayoutWrapper';
+import NavigationLoader from '../src/components/NavigationLoader';
 import { LocaleProvider } from '../src/context/LocaleContext';
 import type { Locale } from '../src/types';
 import { supabase } from '../src/lib/supabase';
@@ -101,6 +102,7 @@ export default async function RootLayout({
             <div className="bg-blob bg-blob-3" />
           </div>
 
+          <NavigationLoader />
           <ClientLayoutWrapper>
             <Navbar settings={settings} />
             <main className="grow">

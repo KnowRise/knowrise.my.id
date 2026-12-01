@@ -7,7 +7,7 @@ import FileUploader from '../../../../src/components/FileUploader';
 import RichTextEditor from '../../../../src/components/RichTextEditor';
 import { supabase } from '../../../../src/lib/supabase';
 import type { BlogPost, TranslationStatus } from '../../../../src/types';
-import { Save, Loader2, ArrowLeft, Image as ImageIcon, FileText, Tag } from 'lucide-react';
+import { Save, ArrowLeft, Image as ImageIcon, FileText, Tag } from 'lucide-react';
 import Link from 'next/link';
 
 const EMPTY_POST: Partial<BlogPost> = {
@@ -100,7 +100,7 @@ function BlogEditorContent() {
   };
 
   if (loading) return (
-    <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-(--green)" /></div>
+    <div className="flex justify-center py-20"><span className="inline-block animate-spin text-4xl leading-none select-none" aria-hidden="true">🌀</span></div>
   );
 
   const isEn = editLocale === 'en';
@@ -147,7 +147,7 @@ function BlogEditorContent() {
               disabled={saving}
               className="flex items-center gap-2 px-6 py-2.5 rounded-lg text-sm bg-(--btn-active) text-(--btn-active-text) hover:opacity-90 font-bold transition-opacity disabled:opacity-50"
             >
-              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+              {saving ? <span className="inline-block animate-spin text-base leading-none select-none" aria-hidden="true">🌀</span> : <Save className="w-4 h-4" />}
               Save Post
             </button>
          </div>
@@ -298,7 +298,7 @@ function BlogEditorContent() {
 export default function BlogEditorWrapper() {
   return (
     <AdminSidebar>
-      <Suspense fallback={<div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin" /></div>}>
+      <Suspense fallback={<div className="flex justify-center py-20"><span className="inline-block animate-spin text-4xl leading-none select-none" aria-hidden="true">🌀</span></div>}>
         <BlogEditorContent />
       </Suspense>
     </AdminSidebar>

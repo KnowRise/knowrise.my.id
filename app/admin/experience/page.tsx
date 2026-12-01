@@ -12,7 +12,7 @@ import { nextSortOrder } from '../../../src/lib/sortOrder';
 import PaginationControls from '../../../src/components/PaginationControls';
 import AdminListToolbar from '../../../src/components/AdminListToolbar';
 import RichTextEditor from '../../../src/components/RichTextEditor';
-import { Plus, Trash2, Loader2, ArrowUpDown, ChevronDown, ChevronRight } from 'lucide-react';
+import { Plus, Trash2, ArrowUpDown, ChevronDown, ChevronRight } from 'lucide-react';
 
 type Tab = 'work' | 'education';
 
@@ -275,7 +275,7 @@ export default function ExperienceAdmin() {
         </div>
 
         {loading ? (
-          <div className="flex justify-center py-10"><Loader2 className="w-8 h-8 animate-spin text-(--green)" /></div>
+          <div className="flex justify-center py-10"><span className="inline-block animate-spin text-4xl leading-none select-none" aria-hidden="true">🌀</span></div>
         ) : activeTab === 'work' ? (
           <section>
             <div className="flex justify-between items-center mb-4">

@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useTheme } from '../context/ThemeContext';
 import { MENU_KEYS, isMenuVisible } from '../lib/settings';
 import { useLocale } from '../context/LocaleContext';
-import { localizePath, type MessageKey } from '../lib/i18n';
+import { localizePath, stripLocale, type MessageKey } from '../lib/i18n';
 import type { MenuKey, Settings } from '../types';
 
 export default function Navbar({ settings }: { settings: Settings['data'] }) {
@@ -37,8 +37,11 @@ export default function Navbar({ settings }: { settings: Settings['data'] }) {
     label: t(`nav.${key}` as MessageKey),
   }));
 
-  const isActive = (path: string) =>
-    path === '/' ? pathname === '/' : pathname?.startsWith(path);
+  const currentPath = stripLocale(pathname);
+  const isActive = (path: string) => {
+    const target = stripLocale(path);
+    return target === '/' ? currentPath === '/' : currentPath === target || currentPath.startsWith(`${target}/`);
+  };
 
   return (
     <nav 
@@ -65,9 +68,9 @@ export default function Navbar({ settings }: { settings: Settings['data'] }) {
               href={to}
               className={`text-sm pb-0.5 border-b-2 transition-colors duration-200 ${
                 isActive(to)
-                  ? 'font-bold border-(--green)]'
-                 : 'border-transparent hover:border-(--green)]'
-             }`}
+                  ? 'font-bold border-(--green)'
+                  : 'border-transparent hover:border-(--green)'
+              }`}
               style={{ color: isActive(to) ? 'var(--text-primary)' : 'var(--text-secondary)' }}
             >
               {label}

@@ -6,7 +6,7 @@ import { supabase } from '../../../src/lib/supabase';
 import type { Profile, TranslationStatus } from '../../../src/types';
 import FileUploader from '../../../src/components/FileUploader';
 import RichTextEditor from '../../../src/components/RichTextEditor';
-import { Save, Loader2, Camera, Link as LinkIcon, Edit3 } from 'lucide-react';
+import { Save, Camera, Link as LinkIcon, Edit3 } from 'lucide-react';
 
 export default function ProfileAdmin() {
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -100,7 +100,7 @@ export default function ProfileAdmin() {
 
         {loading ? (
           <div className="flex justify-center py-20">
-             <Loader2 className="w-8 h-8 animate-spin" style={{ color: 'var(--green)' }} />
+             <span className="inline-block animate-spin text-4xl leading-none select-none" aria-hidden="true">🌀</span>
           </div>
         ) : profile ? (
           <form onSubmit={handleSave} className="space-y-6">
@@ -273,7 +273,7 @@ export default function ProfileAdmin() {
                 className="px-6 py-2.5 rounded-lg font-bold flex items-center gap-2 transition-all disabled:opacity-70"
                 style={{ background: 'var(--btn-active)', color: 'var(--btn-active-text)' }}
               >
-                {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
+                {saving ? <span className="inline-block animate-spin text-xl leading-none select-none" aria-hidden="true">🌀</span> : <Save className="w-5 h-5" />}
                 Save Profile
               </button>
             </div>

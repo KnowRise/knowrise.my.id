@@ -11,7 +11,7 @@ import { bulkDeleteByIds } from '../../../src/lib/bulkDelete';
 import { nextSortOrder } from '../../../src/lib/sortOrder';
 import PaginationControls from '../../../src/components/PaginationControls';
 import AdminListToolbar from '../../../src/components/AdminListToolbar';
-import { Plus, Trash2, Loader2, LayoutGrid, ArrowUpDown, ChevronDown, ChevronRight, Link as LinkIcon } from 'lucide-react';
+import { Plus, Trash2, LayoutGrid, ArrowUpDown, ChevronDown, ChevronRight, Link as LinkIcon } from 'lucide-react';
 
 export default function SkillsAdmin() {
   const [categories, setCategories] = useState<SkillCategory[]>([]);
@@ -177,7 +177,7 @@ export default function SkillsAdmin() {
           </header>
 
           {loading ? (
-             <div className="flex justify-center py-10"><Loader2 className="w-8 h-8 animate-spin text-(--green)" /></div>
+             <div className="flex justify-center py-10"><span className="inline-block animate-spin text-4xl leading-none select-none" aria-hidden="true">🌀</span></div>
           ) : categories.length === 0 ? (
              <div className="p-10 text-center border rounded-2xl" style={{ borderColor: 'var(--card-border)', color: 'var(--text-muted)' }}>
                {catCtl.search.trim() ? `Tidak ada hasil untuk "${catCtl.search}".` : 'No categories found. Start by adding one above.'}

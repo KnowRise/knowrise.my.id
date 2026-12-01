@@ -42,7 +42,12 @@ export function LocaleProvider({
   const setLocale = useCallback((next: Locale) => {
     const target = localizePath(next, stripLocale(pathname));
     const hash = typeof window !== 'undefined' ? window.location.hash : '';
-    router.push(`${target}${hash}`);
+    const destination = `${target}${hash}`;
+    const current = `${pathname}${hash}`;
+    if (destination !== current && typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('knowrise:navigate'));
+    }
+    router.push(destination);
   }, [pathname, router]);
 
   const value = useMemo<LocaleContextValue>(() => ({

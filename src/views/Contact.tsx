@@ -23,6 +23,7 @@ export default function Contact() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (status === 'sending') return;
     setStatus('sending');
     try {
       if (supabase) {
@@ -40,6 +41,8 @@ export default function Contact() {
       setStatus('error');
     }
   };
+
+  const isSending = status === 'sending';
 
   const inputStyle = {
     background: 'var(--input-bg)',
@@ -100,7 +103,8 @@ export default function Contact() {
                 onChange={handleChange}
                 placeholder={placeholder}
                 required
-                className="rounded-lg px-4 py-2.5 text-sm border outline-none focus:border-(--green) transition-colors"
+                disabled={isSending}
+                className="rounded-lg px-4 py-2.5 text-sm border outline-none focus:border-(--green) transition-colors disabled:opacity-60"
                 style={inputStyle}
               />
             </div>
@@ -117,7 +121,8 @@ export default function Contact() {
               placeholder={t('contact.messagePlaceholder')}
               rows={5}
               required
-              className="rounded-lg px-4 py-2.5 text-sm border outline-none focus:border-(--green) transition-colors resize-y"
+              disabled={isSending}
+              className="rounded-lg px-4 py-2.5 text-sm border outline-none focus:border-(--green) transition-colors resize-y disabled:opacity-60"
               style={inputStyle}
             />
           </div>
@@ -135,11 +140,16 @@ export default function Contact() {
 
           <button
             type="submit"
-            disabled={status === 'sending'}
-            className="py-2.5 rounded-lg font-bold font-montserrat text-sm transition-opacity disabled:opacity-60"
+            disabled={isSending}
+            className="py-2.5 rounded-lg font-bold font-montserrat text-sm transition-opacity disabled:opacity-60 inline-flex items-center justify-center gap-2"
             style={{ background: 'var(--btn-active)', color: 'var(--btn-active-text)' }}
           >
-            {status === 'sending' ? t('contact.sending') : t('contact.send')}
+            {isSending ? (
+              <>
+                <span className="inline-block animate-spin leading-none" aria-hidden="true">🌀</span>
+                {t('contact.sending')}
+              </>
+            ) : t('contact.send')}
           </button>
         </form>
       </div>

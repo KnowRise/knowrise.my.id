@@ -1,9 +1,5 @@
 'use client';
-import { 
-  CheckCircle2, 
-  XCircle, 
-  RefreshCw 
-} from 'lucide-react';
+import { CheckCircle2, XCircle } from 'lucide-react';
 
 export default function AdminToast({
   message,
@@ -28,7 +24,7 @@ export default function AdminToast({
       >
         {type === 'success' && <CheckCircle2 className="w-5 h-5" />}
         {type === 'error' && <XCircle className="w-5 h-5" />}
-        {type === 'loading' && <RefreshCw className="w-5 h-5 animate-spin" />}
+        {type === 'loading' && <span className="inline-block animate-spin text-xl leading-none select-none" aria-hidden="true">🌀</span>}
         
         <p className="text-sm font-semibold pr-4">{message}</p>
         

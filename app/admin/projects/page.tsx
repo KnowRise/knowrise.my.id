@@ -14,7 +14,7 @@ import PaginationControls from '../../../src/components/PaginationControls';
 import AdminListToolbar from '../../../src/components/AdminListToolbar';
 import FileUploader from '../../../src/components/FileUploader';
 import RichTextEditor from '../../../src/components/RichTextEditor';
-import { Plus, Trash2, ArrowUpDown, Loader2, Link as LinkIcon, Tag, ChevronDown, ChevronRight, Image as ImageIcon } from 'lucide-react';
+import { Plus, Trash2, ArrowUpDown, Link as LinkIcon, Tag, ChevronDown, ChevronRight, Image as ImageIcon } from 'lucide-react';
 
 export default function ProjectsAdmin() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -151,7 +151,7 @@ export default function ProjectsAdmin() {
           </header>
 
           {loading ? (
-             <div className="flex justify-center py-10"><Loader2 className="w-8 h-8 animate-spin text-(--green)" /></div>
+             <div className="flex justify-center py-10"><span className="inline-block animate-spin text-4xl leading-none select-none" aria-hidden="true">🌀</span></div>
           ) : projects.length === 0 ? (
              <div className="p-10 text-center border rounded-2xl" style={{ borderColor: 'var(--card-border)', color: 'var(--text-muted)' }}>
                {ctl.search.trim() ? `Tidak ada hasil untuk "${ctl.search}".` : 'No projects found. Create one above!'}

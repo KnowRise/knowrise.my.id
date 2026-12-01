@@ -54,6 +54,7 @@ const idMessages = {
 
   'home.downloadCv': 'Unduh CV',
   'common.fallback': 'Terjemahan bahasa Inggris belum tersedia. Menampilkan versi Indonesia.',
+  'common.loading': 'Memuat…',
   'view.label': 'Tampilan',
   'view.alternating': 'Kanan-kiri',
   'view.columns': '{n} kolom',
@@ -185,6 +186,7 @@ const enMessages: Record<MessageKey, string> = {
 
   'home.downloadCv': 'Download CV',
   'common.fallback': 'English translation is not available yet. Showing the Indonesian version.',
+  'common.loading': 'Loading…',
   'view.label': 'View',
   'view.alternating': 'Alternating',
   'view.columns': '{n} columns',

@@ -3,7 +3,7 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '../../src/lib/supabase';
-import { Lock, Mail, AlertCircle, Loader2 } from 'lucide-react';
+import { Lock, Mail, AlertCircle } from 'lucide-react';
 
 function AdminLoginForm() {
   const router = useRouter();
@@ -66,9 +66,9 @@ function AdminLoginForm() {
 
   if (checkingSession) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-(--bg-base) text-(--text-primary)">
-         <Loader2 className="w-8 h-8 animate-spin text-(--green)" />
-      </div>
+       <div className="min-h-screen flex items-center justify-center bg-(--bg-base) text-(--text-primary)">
+         <span className="inline-block animate-spin text-4xl leading-none select-none" aria-hidden="true">🌀</span>
+       </div>
     );
   }
 
@@ -140,7 +140,7 @@ function AdminLoginForm() {
             className="w-full py-2.5 rounded-lg font-bold flex items-center justify-center gap-2 transition-all mt-6 disabled:opacity-70"
             style={{ background: 'var(--btn-active)', color: 'var(--btn-active-text)' }}
           >
-            {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Log In'}
+            {loading ? <span className="inline-block animate-spin text-xl leading-none select-none" aria-hidden="true">🌀</span> : 'Log In'}
           </button>
         </form>
       </div>
@@ -150,7 +150,7 @@ function AdminLoginForm() {
 
 export default function AdminLogin() {
   return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-(--bg-base) text-(--text-primary)"><Loader2 className="w-8 h-8 animate-spin text-(--green)" /></div>}>
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-(--bg-base) text-(--text-primary)"><span className="inline-block animate-spin text-4xl leading-none select-none" aria-hidden="true">🌀</span></div>}>
       <AdminLoginForm />
     </Suspense>
   );
