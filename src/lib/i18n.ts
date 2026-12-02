@@ -55,7 +55,21 @@ const idMessages = {
   'home.downloadCv': 'Unduh CV',
   'common.fallback': 'Terjemahan bahasa Inggris belum tersedia. Menampilkan versi Indonesia.',
   'common.fallbackId': 'Terjemahan bahasa Indonesia belum tersedia. Menampilkan versi Inggris.',
+  'common.missingEn': 'Bagian berikut belum punya versi Inggris: {fields}. Menampilkan versi Indonesia untuk bagian itu.',
+  'common.missingId': 'Bagian berikut belum punya versi Indonesia: {fields}. Menampilkan versi Inggris untuk bagian itu.',
   'common.emptyContent': 'Belum ada konten yang tersedia.',
+  'field.title': 'Judul',
+  'field.slug': 'Slug',
+  'field.excerpt': 'Ringkasan',
+  'field.tags': 'Tag',
+  'field.content': 'Konten',
+  'field.description': 'Deskripsi',
+  'field.tagline': 'Tagline',
+  'field.company': 'Perusahaan',
+  'field.institution': 'Institusi',
+  'field.bio': 'Biografi',
+  'field.status': 'Status',
+  'field.holder': 'Pemegang',
   'common.untitled': 'Tanpa judul',
   'common.loading': 'Memuat…',
   'view.label': 'Tampilan',
@@ -80,8 +94,6 @@ const idMessages = {
   'blog.notFoundTitle': 'Artikel tidak ditemukan',
   'blog.notFoundDesc': 'Mungkin artikel ini belum dipublish atau slug-nya salah.',
   'blog.notFoundLink': '← Kembali ke Blog',
-  'blog.fallback': 'Terjemahan bahasa Inggris belum tersedia. Menampilkan versi Indonesia.',
-  'blog.fallbackId': 'Terjemahan bahasa Indonesia belum tersedia. Menampilkan versi Inggris.',
   'blog.emptyContent': 'Belum ada konten yang tersedia.',
 
   'projects.title': 'Proyek Saya',
@@ -92,8 +104,6 @@ const idMessages = {
   'projects.noResultsFilter': 'Tidak ada proyek yang cocok dengan filter ini.',
   'projects.empty': 'Belum ada proyek untuk ditampilkan.',
   'projects.detail': 'Lihat Detail →',
-  'projects.fallback': 'Terjemahan bahasa Inggris belum tersedia. Menampilkan versi Indonesia.',
-  'projects.fallbackId': 'Terjemahan bahasa Indonesia belum tersedia. Menampilkan versi Inggris.',
   'projects.emptyContent': 'Belum ada konten yang tersedia.',
 
   'experience.title': 'Perjalanan Saya',
@@ -103,8 +113,6 @@ const idMessages = {
   'experience.searchEdu': 'Cari gelar/institusi...',
   'experience.noResults': 'Tidak ada hasil untuk "{q}".',
   'experience.empty': 'Belum ada data untuk ditampilkan.',
-  'experience.fallback': 'Terjemahan bahasa Inggris belum tersedia. Menampilkan versi Indonesia.',
-  'experience.fallbackId': 'Terjemahan bahasa Indonesia belum tersedia. Menampilkan versi Inggris.',
   'experience.emptyContent': 'Belum ada konten yang tersedia.',
 
   'skills.title': 'Keahlian & Tech Stack',
@@ -123,8 +131,6 @@ const idMessages = {
   'hki.date': 'Tanggal',
   'hki.document': 'Dokumen',
   'hki.detail': 'Detail',
-  'hki.fallback': 'Terjemahan bahasa Inggris belum tersedia. Menampilkan versi Indonesia.',
-  'hki.fallbackId': 'Terjemahan bahasa Indonesia belum tersedia. Menampilkan versi Inggris.',
   'hki.emptyContent': 'Belum ada konten yang tersedia.',
   'hki.type.patent': 'Paten',
   'hki.type.copyright_creator': 'Hak Cipta',
@@ -198,7 +204,21 @@ const enMessages: Record<MessageKey, string> = {
   'home.downloadCv': 'Download CV',
   'common.fallback': 'English translation is not available yet. Showing the Indonesian version.',
   'common.fallbackId': 'Indonesian translation is not available yet. Showing the English version.',
+  'common.missingEn': 'The following fields are not available in English: {fields}. Showing the Indonesian version for those fields.',
+  'common.missingId': 'The following fields are not available in Indonesian: {fields}. Showing the English version for those fields.',
   'common.emptyContent': 'No content available yet.',
+  'field.title': 'Title',
+  'field.slug': 'Slug',
+  'field.excerpt': 'Excerpt',
+  'field.tags': 'Tags',
+  'field.content': 'Content',
+  'field.description': 'Description',
+  'field.tagline': 'Tagline',
+  'field.company': 'Company',
+  'field.institution': 'Institution',
+  'field.bio': 'Biography',
+  'field.status': 'Status',
+  'field.holder': 'Holder',
   'common.untitled': 'Untitled',
   'common.loading': 'Loading…',
   'view.label': 'View',
@@ -223,8 +243,6 @@ const enMessages: Record<MessageKey, string> = {
   'blog.notFoundTitle': 'Article not found',
   'blog.notFoundDesc': 'This article may not be published yet, or the slug is wrong.',
   'blog.notFoundLink': '← Back to Blog',
-  'blog.fallback': 'English translation is not available yet. Showing the Indonesian version.',
-  'blog.fallbackId': 'Indonesian translation is not available yet. Showing the English version.',
   'blog.emptyContent': 'No content available yet.',
 
   'projects.title': 'My Projects',
@@ -235,8 +253,6 @@ const enMessages: Record<MessageKey, string> = {
   'projects.noResultsFilter': 'No projects match this filter.',
   'projects.empty': 'No projects to show yet.',
   'projects.detail': 'View Details →',
-  'projects.fallback': 'English translation is not available yet. Showing the Indonesian version.',
-  'projects.fallbackId': 'Indonesian translation is not available yet. Showing the English version.',
   'projects.emptyContent': 'No content available yet.',
 
   'experience.title': 'My Journey',
@@ -246,8 +262,6 @@ const enMessages: Record<MessageKey, string> = {
   'experience.searchEdu': 'Search degree/institution...',
   'experience.noResults': 'No results for "{q}".',
   'experience.empty': 'No data to show yet.',
-  'experience.fallback': 'English translation is not available yet. Showing the Indonesian version.',
-  'experience.fallbackId': 'Indonesian translation is not available yet. Showing the English version.',
   'experience.emptyContent': 'No content available yet.',
 
   'skills.title': 'Skills & Tech Stack',
@@ -266,8 +280,6 @@ const enMessages: Record<MessageKey, string> = {
   'hki.date': 'Date',
   'hki.document': 'Document',
   'hki.detail': 'Detail',
-  'hki.fallback': 'English translation is not available yet. Showing the Indonesian version.',
-  'hki.fallbackId': 'Indonesian translation is not available yet. Showing the English version.',
   'hki.emptyContent': 'No content available yet.',
   'hki.type.patent': 'Patent',
   'hki.type.copyright_creator': 'Copyright',
@@ -326,4 +338,33 @@ export function translate(locale: Locale, key: MessageKey, vars?: Record<string,
     }
   }
   return text;
+}
+
+type TranslateFn = (key: MessageKey, vars?: Record<string, string | number>) => string;
+
+const FIELD_KEYS: Record<string, MessageKey> = {
+  title: 'field.title',
+  slug: 'field.slug',
+  excerpt: 'field.excerpt',
+  tags: 'field.tags',
+  content: 'field.content',
+  description: 'field.description',
+  tagline: 'field.tagline',
+  company: 'field.company',
+  institution: 'field.institution',
+  bio: 'field.bio',
+  status: 'field.status',
+  holder: 'field.holder',
+};
+
+export function translationNotice(
+  locale: Locale,
+  missing: Locale | null,
+  fields: string[],
+  t: TranslateFn,
+): string | null {
+  if (missing) return t(missing === 'en' ? 'common.fallback' : 'common.fallbackId');
+  if (fields.length === 0) return null;
+  const labels = fields.map((field) => t(FIELD_KEYS[field] ?? 'field.content')).join(', ');
+  return t(locale === 'en' ? 'common.missingEn' : 'common.missingId', { fields: labels });
 }

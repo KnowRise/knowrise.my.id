@@ -63,12 +63,17 @@ export default function Blog() {
       let query: any = supabase.from('blogs').select('*', { count: 'exact' }).eq('is_published', true);
       if (activeTag) {
         const tag = activeTag.replace(/[{}%_,()"]/g, '');
-        query = query.or(`tags.cs.{${tag}},tags_en.cs.{${tag}}`);
+        query = query.or(`tags.cs.{${tag}},and(translation_status.eq.published,tags_en.cs.{${tag}})`);
       }
       const term = debounced.trim();
       if (term) {
         const esc = term.replace(/[%_]/g, (m) => '\\' + m);
-        query = query.or(`title.ilike.%${esc}%,title_en.ilike.%${esc}%,excerpt.ilike.%${esc}%,excerpt_en.ilike.%${esc}%`);
+        query = query.or([
+          `title.ilike.%${esc}%`,
+          `excerpt.ilike.%${esc}%`,
+          `and(translation_status.eq.published,title_en.ilike.%${esc}%)`,
+          `and(translation_status.eq.published,excerpt_en.ilike.%${esc}%)`,
+        ].join(','));
       }
       // nullsFirst: false karena default Postgres untuk DESC adalah
       // NULLS FIRST, yang membuat post tanpa published_at mendongkar di

@@ -8,6 +8,7 @@ import { usePagination } from '../hooks/usePagination';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { supabase } from '../lib/supabase';
 import { useLocale } from '../context/LocaleContext';
+import { translationNotice } from '../lib/i18n';
 import { educationTranslationState, localizeEducation, localizeWork, workTranslationState } from '../lib/localized';
 import type { WorkExperience, Education } from '../types';
 
@@ -58,14 +59,14 @@ export default function Experience() {
           id: String(i), period: w.period, title: w.title,
           company: w.company, company_url: null, description: w.description,
           description_format: 'markdown', title_en: null, company_en: null, description_en: null,
-          description_en_format: 'html', translation_status: 'none',
+          description_en_format: 'html',
           sort_order: i, created_at: '',
         })));
         setEducationHistory(eduJson.map((e, i) => ({
           id: String(i), period: e.period, title: e.title,
           institution: e.company, institution_url: null, description: e.description,
           description_format: 'markdown', title_en: null, institution_en: null, description_en: null,
-          description_en_format: 'html', translation_status: 'none',
+          description_en_format: 'html',
           sort_order: i, created_at: '',
         })));
         workPg.setTotal(workJson.length);
@@ -157,11 +158,7 @@ export default function Experience() {
                 : educationTranslationState(exp as Education, locale);
               const notice = state.empty
                 ? t('experience.emptyContent')
-                : state.missing === 'id'
-                  ? t('experience.fallbackId')
-                  : state.missing === 'en'
-                    ? t('experience.fallback')
-                    : null;
+                : translationNotice(locale, state.missing, state.missingFields, t);
               return (
                 <TimelineItem
                   key={exp.id}

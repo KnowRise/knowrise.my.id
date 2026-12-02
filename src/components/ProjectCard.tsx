@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import { useLocale } from '../context/LocaleContext';
+import { translationNotice } from '../lib/i18n';
 import { projectTranslationState, localizeProject } from '../lib/localized';
 import { renderRichContent } from '../lib/content';
 import RichContent from './RichContent';
@@ -18,11 +19,7 @@ export default function ProjectCard({
   const state = projectTranslationState(project, locale);
   const notice = state.empty
     ? t('projects.emptyContent')
-    : state.missing === 'id'
-      ? t('projects.fallbackId')
-      : state.missing === 'en'
-        ? t('projects.fallback')
-        : null;
+    : translationNotice(locale, state.missing, state.missingFields, t);
   const imageSizes = sizes ?? (
     isGrid
       ? '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw'
@@ -64,11 +61,11 @@ export default function ProjectCard({
         <h3 className={`${isGrid ? 'text-xl' : 'text-2xl'} font-bold mb-3`} style={{ color: 'var(--text-primary)' }}>
           {view.title || t('common.untitled')}
         </h3>
-        {notice && !state.empty && (
+        {notice && (
           <p className="text-xs italic mb-2" style={{ color: 'var(--text-muted)' }}>{notice}</p>
         )}
         {state.empty ? (
-          <p className="text-sm italic mb-4" style={{ color: 'var(--text-muted)' }}>{notice}</p>
+          <p className="text-sm italic mb-4" style={{ color: 'var(--text-muted)' }}>{t('projects.emptyContent')}</p>
         ) : (
           <RichContent
             className="rich-content mb-4 text-sm md:text-base"

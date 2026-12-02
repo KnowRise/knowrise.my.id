@@ -71,12 +71,17 @@ export default function Projects() {
       let query: any = supabase.from('projects').select('*', { count: 'exact' });
       if (activeTag) {
         const tag = activeTag.replace(/[{}%_,()"]/g, '');
-        query = query.or(`tags.cs.{${tag}},tags_en.cs.{${tag}}`);
+        query = query.or(`tags.cs.{${tag}},and(translation_status.eq.published,tags_en.cs.{${tag}})`);
       }
       const term = debounced.trim();
       if (term) {
         const esc = term.replace(/[%_]/g, (m) => '\\' + m);
-        query = query.or(`title.ilike.%${esc}%,title_en.ilike.%${esc}%,description.ilike.%${esc}%,description_en.ilike.%${esc}%`);
+        query = query.or([
+          `title.ilike.%${esc}%`,
+          `description.ilike.%${esc}%`,
+          `and(translation_status.eq.published,title_en.ilike.%${esc}%)`,
+          `and(translation_status.eq.published,description_en.ilike.%${esc}%)`,
+        ].join(','));
       }
       const { data, count } = await query.order('sort_order', { ascending: true }).range(pg.from, pg.to);
       setProjects((data || []) as Project[]);

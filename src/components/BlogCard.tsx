@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { FileText } from 'lucide-react';
 import { useLocale } from '../context/LocaleContext';
-import { dateLocale, localizePath } from '../lib/i18n';
+import { dateLocale, localizePath, translationNotice } from '../lib/i18n';
 import { blogTranslationState, localizeBlog } from '../lib/localized';
 import { estimateReadTime } from '../lib/content';
 import type { BlogCardProps } from '../types';
@@ -13,11 +13,7 @@ export default function BlogCard({ post, sizes }: BlogCardProps) {
   const state = blogTranslationState(post, locale);
   const notice = state.empty
     ? t('blog.emptyContent')
-    : state.missing === 'id'
-      ? t('blog.fallbackId')
-      : state.missing === 'en'
-        ? t('blog.fallback')
-        : null;
+    : translationNotice(locale, state.missing, state.missingFields, t);
   const date = view.published_at
     ? new Date(view.published_at).toLocaleDateString(dateLocale(locale), {
         day: 'numeric', month: 'long', year: 'numeric',

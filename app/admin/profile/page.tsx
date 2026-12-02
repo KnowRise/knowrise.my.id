@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import AdminSidebar from '../../../src/components/AdminSidebar';
 import AdminToast from '../../../src/components/AdminToast';
 import { supabase } from '../../../src/lib/supabase';
-import type { Profile, TranslationStatus } from '../../../src/types';
+import type { Profile } from '../../../src/types';
 import FileUploader from '../../../src/components/FileUploader';
 import RichTextEditor from '../../../src/components/RichTextEditor';
 import { Save, Camera, Link as LinkIcon, Edit3 } from 'lucide-react';
@@ -62,7 +62,6 @@ export default function ProfileAdmin() {
         bio_format: profile.bio_format,
         bio_en: profile.bio_en,
         bio_en_format: profile.bio_en_format,
-        translation_status: profile.translation_status,
         photo_url: profile.photo_url,
         cv_url: profile.cv_url,
         instagram_url: profile.instagram_url,
@@ -143,19 +142,6 @@ export default function ProfileAdmin() {
                         className="w-full px-4 py-2 rounded-lg border bg-transparent outline-none focus:border-(--green)"
                         style={{ borderColor: 'var(--input-border)', color: 'var(--text-primary)' }}
                       />
-                    </div>
-                    <div>
-                      <InputLabel>Translation Status</InputLabel>
-                      <select
-                        value={profile.translation_status ?? 'none'}
-                        onChange={e => setProfile({ ...profile, translation_status: e.target.value as TranslationStatus })}
-                        className="w-full px-4 py-2 rounded-lg border bg-transparent outline-none focus:border-(--green)"
-                        style={{ borderColor: 'var(--input-border)', color: 'var(--text-primary)' }}
-                      >
-                        <option value="none">None (show Indonesian)</option>
-                        <option value="draft">Draft</option>
-                        <option value="published">Published</option>
-                      </select>
                     </div>
                   </div>
                 </div>

@@ -14,19 +14,20 @@ export type TranslationState = {
   source: Locale | null;
   missing: Locale | null;
   empty: boolean;
+  missingFields: string[];
 };
 
-type ContentFields = {
-  title: string | null | undefined;
-  body: string | null | undefined;
-  format: ContentFormat;
+type FieldValue = string | string[] | null | undefined;
+type LocalizedField = { name: string; id: FieldValue; en: FieldValue };
+type BodyField = {
+  id: string | null | undefined;
+  idFormat: ContentFormat;
+  en: string | null | undefined;
+  enFormat: ContentFormat;
+  name: string;
 };
 
-function hasText(value: string | null | undefined): boolean {
-  return Boolean(value?.trim());
-}
-
-function hasValue<T>(value: T | null | undefined): value is T {
+function hasValue<T extends FieldValue>(value: T): boolean {
   if (value === null || value === undefined) return false;
   if (typeof value === 'string') return value.trim().length > 0;
   if (Array.isArray(value)) return value.length > 0;
@@ -34,178 +35,244 @@ function hasValue<T>(value: T | null | undefined): value is T {
 }
 
 function hasContent(value: string | null | undefined, format: ContentFormat): boolean {
-  return richTextToPlainText(value, format).length > 0;
+  if (richTextToPlainText(value, format).length > 0) return true;
+  return /<(?:img|figure|iframe|video)\b|!\[/i.test(value ?? '');
 }
 
-function resolve(locale: Locale, status: string, id: ContentFields, en: ContentFields): TranslationState {
-  const idReady = hasText(id.title) && hasContent(id.body, id.format);
-  const enReady = status === 'published' && hasText(en.title) && hasContent(en.body, en.format);
+function missingFields(fields: LocalizedField[], source: Locale | null): string[] {
+  if (!source) return [];
+  return fields
+    .filter((field) => source === 'en'
+      ? !hasValue(field.en) && hasValue(field.id)
+      : !hasValue(field.id) && hasValue(field.en))
+    .map((field) => field.name);
+}
 
-  if (!idReady && !enReady) return { source: null, missing: null, empty: true };
-  if (locale === 'en') {
-    return enReady
-      ? { source: 'en', missing: null, empty: false }
-      : { source: 'id', missing: 'en', empty: false };
+function resolve(locale: Locale, enAllowed: boolean, body: BodyField, fields: LocalizedField[]): TranslationState {
+  const idReady = hasContent(body.id, body.idFormat);
+  const enReady = enAllowed && hasContent(body.en, body.enFormat);
+
+  if (!idReady && !enReady) return { source: null, missing: null, empty: true, missingFields: [] };
+
+  const source: Locale = locale === 'en'
+    ? (enReady ? 'en' : 'id')
+    : (idReady ? 'id' : 'en');
+  const missing: Locale | null = locale === 'en' && !enReady
+    ? 'en'
+    : locale === 'id' && !idReady
+      ? 'id'
+      : null;
+
+  return { source, missing, empty: false, missingFields: missingFields(fields, source) };
+}
+
+function pickField<T extends FieldValue>(locale: Locale, enAllowed: boolean, id: T, en: T | null | undefined): T {
+  if (enAllowed && locale === 'en' && hasValue(en)) return en as T;
+  if (hasValue(id)) return id;
+  if (enAllowed && hasValue(en)) return en as T;
+  return id;
+}
+
+function pickBody(locale: Locale, enAllowed: boolean, body: BodyField): { body: string | null | undefined; format: ContentFormat } {
+  if (enAllowed && locale === 'en' && hasContent(body.en, body.enFormat)) {
+    return { body: body.en, format: body.enFormat };
   }
-  return idReady
-    ? { source: 'id', missing: null, empty: false }
-    : { source: 'en', missing: 'id', empty: false };
+  if (hasContent(body.id, body.idFormat)) {
+    return { body: body.id, format: body.idFormat };
+  }
+  if (enAllowed && hasContent(body.en, body.enFormat)) {
+    return { body: body.en, format: body.enFormat };
+  }
+  return { body: body.id, format: body.idFormat };
 }
 
-function pick<T>(source: Locale | null, id: T, en: T | null | undefined): T {
-  return source === 'en' && hasValue(en) ? en : id;
+export function pickLocalizedField<T extends FieldValue>(locale: Locale, id: T, en: T | null | undefined): T {
+  return pickField(locale, true, id, en);
 }
 
-function pickFormat(source: Locale | null, idFormat: ContentFormat, enFormat: ContentFormat, enBody: string | null | undefined): ContentFormat {
-  return source === 'en' && hasValue(enBody) ? enFormat : idFormat;
+function blogBody(post: BlogPost): BodyField {
+  return {
+    id: post.content, idFormat: post.content_format,
+    en: post.content_en, enFormat: post.content_en_format, name: 'content',
+  };
 }
 
-function available(state: TranslationState): boolean {
-  return !state.empty && state.missing === null;
+function blogFields(post: BlogPost): LocalizedField[] {
+  return [
+    { name: 'title', id: post.title, en: post.title_en },
+    { name: 'slug', id: post.slug, en: post.slug_en },
+    { name: 'excerpt', id: post.excerpt, en: post.excerpt_en },
+    { name: 'tags', id: post.tags, en: post.tags_en },
+    blogBody(post),
+  ];
 }
 
 export function blogTranslationState(post: BlogPost, locale: Locale): TranslationState {
-  return resolve(
-    locale,
-    post.translation_status,
-    { title: post.title, body: post.content, format: post.content_format },
-    { title: post.title_en, body: post.content_en, format: post.content_en_format },
-  );
+  return resolve(locale, post.translation_status === 'published', blogBody(post), blogFields(post));
 }
 
 export function localizeBlog(post: BlogPost, locale: Locale): BlogPost {
-  const state = blogTranslationState(post, locale);
+  const enAllowed = post.translation_status === 'published';
+  const body = pickBody(locale, enAllowed, blogBody(post));
   return {
     ...post,
-    title: pick(state.source, post.title, post.title_en),
-    slug: pick(state.source, post.slug, post.slug_en),
-    content: pick(state.source, post.content, post.content_en),
-    content_format: pickFormat(state.source, post.content_format, post.content_en_format, post.content_en),
-    excerpt: pick(state.source, post.excerpt, post.excerpt_en),
-    tags: pick(state.source, post.tags, post.tags_en),
+    title: pickField(locale, enAllowed, post.title, post.title_en),
+    slug: pickField(locale, enAllowed, post.slug, post.slug_en),
+    content: body.body ?? post.content,
+    content_format: body.format,
+    excerpt: pickField(locale, enAllowed, post.excerpt, post.excerpt_en),
+    tags: pickField(locale, enAllowed, post.tags, post.tags_en),
   };
 }
 
-export function blogTranslationAvailable(post: BlogPost, locale: Locale): boolean {
-  return available(blogTranslationState(post, locale));
+function projectBody(project: Project): BodyField {
+  return {
+    id: project.description, idFormat: project.description_format,
+    en: project.description_en, enFormat: project.description_en_format, name: 'description',
+  };
+}
+
+function projectFields(project: Project): LocalizedField[] {
+  return [
+    { name: 'title', id: project.title, en: project.title_en },
+    { name: 'tags', id: project.tags, en: project.tags_en },
+    projectBody(project),
+  ];
 }
 
 export function projectTranslationState(project: Project, locale: Locale): TranslationState {
-  return resolve(
-    locale,
-    project.translation_status,
-    { title: project.title, body: project.description, format: project.description_format },
-    { title: project.title_en, body: project.description_en, format: project.description_en_format },
-  );
+  return resolve(locale, project.translation_status === 'published', projectBody(project), projectFields(project));
 }
 
 export function localizeProject(project: Project, locale: Locale): Project {
-  const state = projectTranslationState(project, locale);
+  const enAllowed = project.translation_status === 'published';
+  const body = pickBody(locale, enAllowed, projectBody(project));
   return {
     ...project,
-    title: pick(state.source, project.title, project.title_en),
-    description: pick(state.source, project.description, project.description_en),
-    description_format: pickFormat(state.source, project.description_format, project.description_en_format, project.description_en),
-    tags: pick(state.source, project.tags, project.tags_en),
+    title: pickField(locale, enAllowed, project.title, project.title_en),
+    description: body.body ?? project.description,
+    description_format: body.format,
+    tags: pickField(locale, enAllowed, project.tags, project.tags_en),
   };
 }
 
-export function projectTranslationAvailable(project: Project, locale: Locale): boolean {
-  return available(projectTranslationState(project, locale));
+function workBody(item: WorkExperience): BodyField {
+  return {
+    id: item.description, idFormat: item.description_format,
+    en: item.description_en, enFormat: item.description_en_format, name: 'description',
+  };
+}
+
+function workFields(item: WorkExperience): LocalizedField[] {
+  return [
+    { name: 'title', id: item.title, en: item.title_en },
+    { name: 'company', id: item.company, en: item.company_en },
+    workBody(item),
+  ];
 }
 
 export function workTranslationState(item: WorkExperience, locale: Locale): TranslationState {
-  return resolve(
-    locale,
-    item.translation_status,
-    { title: item.title, body: item.description, format: item.description_format },
-    { title: item.title_en, body: item.description_en, format: item.description_en_format },
-  );
+  return resolve(locale, true, workBody(item), workFields(item));
 }
 
 export function localizeWork(item: WorkExperience, locale: Locale): WorkExperience {
-  const state = workTranslationState(item, locale);
+  const body = pickBody(locale, true, workBody(item));
   return {
     ...item,
-    title: pick(state.source, item.title, item.title_en),
-    company: pick(state.source, item.company, item.company_en),
-    description: pick(state.source, item.description, item.description_en),
-    description_format: pickFormat(state.source, item.description_format, item.description_en_format, item.description_en),
+    title: pickField(locale, true, item.title, item.title_en),
+    company: pickField(locale, true, item.company, item.company_en),
+    description: body.body ?? item.description,
+    description_format: body.format,
   };
 }
 
-export function workTranslationAvailable(item: WorkExperience, locale: Locale): boolean {
-  return available(workTranslationState(item, locale));
+function educationBody(item: Education): BodyField {
+  return {
+    id: item.description, idFormat: item.description_format,
+    en: item.description_en, enFormat: item.description_en_format, name: 'description',
+  };
+}
+
+function educationFields(item: Education): LocalizedField[] {
+  return [
+    { name: 'title', id: item.title, en: item.title_en },
+    { name: 'institution', id: item.institution, en: item.institution_en },
+    educationBody(item),
+  ];
 }
 
 export function educationTranslationState(item: Education, locale: Locale): TranslationState {
-  return resolve(
-    locale,
-    item.translation_status,
-    { title: item.title, body: item.description, format: item.description_format },
-    { title: item.title_en, body: item.description_en, format: item.description_en_format },
-  );
+  return resolve(locale, true, educationBody(item), educationFields(item));
 }
 
 export function localizeEducation(item: Education, locale: Locale): Education {
-  const state = educationTranslationState(item, locale);
+  const body = pickBody(locale, true, educationBody(item));
   return {
     ...item,
-    title: pick(state.source, item.title, item.title_en),
-    institution: pick(state.source, item.institution, item.institution_en),
-    description: pick(state.source, item.description, item.description_en),
-    description_format: pickFormat(state.source, item.description_format, item.description_en_format, item.description_en),
+    title: pickField(locale, true, item.title, item.title_en),
+    institution: pickField(locale, true, item.institution, item.institution_en),
+    description: body.body ?? item.description,
+    description_format: body.format,
   };
 }
 
-export function educationTranslationAvailable(item: Education, locale: Locale): boolean {
-  return available(educationTranslationState(item, locale));
+function hkiBody(item: HkiEntry): BodyField {
+  return {
+    id: item.description, idFormat: item.description_format,
+    en: item.description_en, enFormat: item.description_en_format, name: 'description',
+  };
+}
+
+function hkiFields(item: HkiEntry): LocalizedField[] {
+  return [
+    { name: 'title', id: item.title, en: item.title_en },
+    { name: 'status', id: item.status, en: item.status_en },
+    { name: 'holder', id: item.holder, en: item.holder_en },
+    hkiBody(item),
+  ];
 }
 
 export function hkiTranslationState(item: HkiEntry, locale: Locale): TranslationState {
-  return resolve(
-    locale,
-    item.translation_status,
-    { title: item.title, body: item.description, format: item.description_format },
-    { title: item.title_en, body: item.description_en, format: item.description_en_format },
-  );
+  return resolve(locale, item.translation_status === 'published', hkiBody(item), hkiFields(item));
 }
 
 export function localizeHki(item: HkiEntry, locale: Locale): HkiEntry {
-  const state = hkiTranslationState(item, locale);
+  const enAllowed = item.translation_status === 'published';
+  const body = pickBody(locale, enAllowed, hkiBody(item));
   return {
     ...item,
-    title: pick(state.source, item.title, item.title_en),
-    description: pick(state.source, item.description, item.description_en),
-    description_format: pickFormat(state.source, item.description_format, item.description_en_format, item.description_en),
-    status: pick(state.source, item.status, item.status_en),
-    holder: pick(state.source, item.holder, item.holder_en),
+    title: pickField(locale, enAllowed, item.title, item.title_en),
+    description: body.body ?? item.description,
+    description_format: body.format,
+    status: pickField(locale, enAllowed, item.status, item.status_en),
+    holder: pickField(locale, enAllowed, item.holder, item.holder_en),
   };
 }
 
-export function hkiTranslationAvailable(item: HkiEntry, locale: Locale): boolean {
-  return available(hkiTranslationState(item, locale));
+function profileBody(profile: Profile): BodyField {
+  return {
+    id: profile.bio, idFormat: profile.bio_format,
+    en: profile.bio_en, enFormat: profile.bio_en_format, name: 'bio',
+  };
+}
+
+function profileFields(profile: Profile): LocalizedField[] {
+  return [
+    { name: 'tagline', id: profile.tagline, en: profile.tagline_en },
+    profileBody(profile),
+  ];
 }
 
 export function profileTranslationState(profile: Profile, locale: Locale): TranslationState {
-  return resolve(
-    locale,
-    profile.translation_status,
-    { title: profile.tagline, body: profile.bio, format: profile.bio_format },
-    { title: profile.tagline_en, body: profile.bio_en, format: profile.bio_en_format },
-  );
+  return resolve(locale, true, profileBody(profile), profileFields(profile));
 }
 
 export function localizeProfile(profile: Profile, locale: Locale): Profile {
-  const state = profileTranslationState(profile, locale);
+  const body = pickBody(locale, true, profileBody(profile));
   return {
     ...profile,
-    tagline: pick(state.source, profile.tagline, profile.tagline_en),
-    bio: pick(state.source, profile.bio, profile.bio_en),
-    bio_format: pickFormat(state.source, profile.bio_format, profile.bio_en_format, profile.bio_en),
+    tagline: pickField(locale, true, profile.tagline, profile.tagline_en),
+    bio: body.body ?? profile.bio,
+    bio_format: body.format,
   };
-}
-
-export function profileTranslationAvailable(profile: Profile, locale: Locale): boolean {
-  return available(profileTranslationState(profile, locale));
 }

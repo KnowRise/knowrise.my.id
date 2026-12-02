@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import AdminSidebar from '../../../src/components/AdminSidebar';
 import AdminToast from '../../../src/components/AdminToast';
 import { supabase } from '../../../src/lib/supabase';
-import type { WorkExperience, Education, TranslationStatus } from '../../../src/types';
+import type { WorkExperience, Education } from '../../../src/types';
 import { usePagination } from '../../../src/hooks/usePagination';
 import { useDebouncedValue } from '../../../src/hooks/useDebouncedValue';
 import { useResourceControls } from '../../../src/hooks/useResourceControls';
@@ -85,7 +85,6 @@ export default function ExperienceAdmin() {
       company_en: null,
       description_en: null,
       description_en_format: 'html',
-      translation_status: 'none',
       sort_order: newSortOrder
     }]).select().single();
     
@@ -110,7 +109,6 @@ export default function ExperienceAdmin() {
       institution_en: null,
       description_en: null,
       description_en_format: 'html',
-      translation_status: 'none',
       sort_order: newSortOrder
     }]).select().single();
     
@@ -374,16 +372,6 @@ export default function ExperienceAdmin() {
                           />
                         </div>
 
-                        <div>
-                          <label className="text-[10px] uppercase font-bold text-(--text-muted) tracking-wider">Translation Status</label>
-                          <select className="w-full px-3 py-1.5 rounded border bg-transparent text-sm" style={{ borderColor: 'var(--input-border)' }}
-                            value={item.translation_status ?? 'none'}
-                            onChange={e => { const value = e.target.value as TranslationStatus; setWork(work.map(w => w.id === item.id ? { ...w, translation_status: value } : w)); saveWorkChanges(item.id, { translation_status: value }); }}>
-                            <option value="none">None (show Indonesian)</option>
-                            <option value="draft">Draft</option>
-                            <option value="published">Published</option>
-                          </select>
-                        </div>
                       </div>
                     )}
                   </div>
@@ -490,16 +478,6 @@ export default function ExperienceAdmin() {
                           />
                         </div>
 
-                        <div>
-                          <label className="text-[10px] uppercase font-bold text-(--text-muted) tracking-wider">Translation Status</label>
-                          <select className="w-full px-3 py-1.5 rounded border bg-transparent text-sm" style={{ borderColor: 'var(--input-border)' }}
-                            value={item.translation_status ?? 'none'}
-                            onChange={e => { const value = e.target.value as TranslationStatus; setEdu(edu.map(w => w.id === item.id ? { ...w, translation_status: value } : w)); saveEduChanges(item.id, { translation_status: value }); }}>
-                            <option value="none">None (show Indonesian)</option>
-                            <option value="draft">Draft</option>
-                            <option value="published">Published</option>
-                          </select>
-                        </div>
                       </div>
                     )}
                   </div>

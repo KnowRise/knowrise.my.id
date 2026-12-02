@@ -9,6 +9,7 @@ import { LocaleProvider } from '../src/context/LocaleContext';
 import type { Locale } from '../src/types';
 import { supabase } from '../src/lib/supabase';
 import { getSettings } from '../src/lib/settings';
+import { pickLocalizedField } from '../src/lib/localized';
 
 import type { Metadata } from 'next';
 
@@ -27,7 +28,7 @@ const SITE_URL = 'https://knowrise.my.id';
 const FALLBACK_PHOTO = '/img/MyFoto.png';
 
 export async function generateMetadata(): Promise<Metadata> {
-  let fullName = 'Muhamad Rifaa Siraajuddin Sugandi';
+  let fullName = 'Muhammad Rifaa Siraajuddin Sugandi';
   let tagline = 'A Junior Backend Developer Portfolio exploring modern web technologies, backend systems, and solving complex problems.';
   let photo = FALLBACK_PHOTO;
 
@@ -37,16 +38,12 @@ export async function generateMetadata(): Promise<Metadata> {
   if (supabase) {
     const { data } = await supabase
       .from('profile')
-      .select('full_name, tagline, tagline_en, photo_url, translation_status')
+      .select('full_name, tagline, tagline_en, photo_url')
       .eq('id', 'primary')
       .single();
     if (data) {
       if (data.full_name) fullName = data.full_name;
-      const localizedTagline = locale === 'en'
-        && data.translation_status === 'published'
-        && data.tagline_en
-        ? data.tagline_en
-        : data.tagline;
+      const localizedTagline = pickLocalizedField(locale, data.tagline, data.tagline_en);
       if (localizedTagline) tagline = localizedTagline;
       if (data.photo_url) photo = data.photo_url;
     }

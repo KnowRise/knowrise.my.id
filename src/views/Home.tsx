@@ -5,6 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faInstagram, faGithub } from '@fortawesome/free-brands-svg-icons';
 import { supabase } from '../lib/supabase';
 import { useLocale } from '../context/LocaleContext';
+import { translationNotice } from '../lib/i18n';
 import { localizeProfile, profileTranslationState } from '../lib/localized';
 import { renderRichContent } from '../lib/content';
 import RichContent from '../components/RichContent';
@@ -21,7 +22,6 @@ const STATIC_PROFILE: Profile = {
   tagline_en: null,
   bio_en: null,
   bio_en_format: 'html',
-  translation_status: 'none',
   photo_url: '/img/MyFoto.png',
   cv_url: '/cv.pdf',
   instagram_url: 'https://www.instagram.com/rifaa_srjdn/',
@@ -44,13 +44,7 @@ export default function Home() {
 
   const localizedProfile = localizeProfile(profile, locale);
   const state = profileTranslationState(profile, locale);
-  const notice = state.empty
-    ? t('common.emptyContent')
-    : state.missing === 'id'
-      ? t('common.fallbackId')
-      : state.missing === 'en'
-        ? t('common.fallback')
-        : null;
+  const notice = translationNotice(locale, state.missing, state.missingFields, t);
 
   return (
     <div className="flex flex-col gap-10 py-14 page-in">
@@ -67,11 +61,11 @@ export default function Home() {
             </h2>
           </div>
           
-          {notice && !state.empty && (
+          {notice && (
             <p className="text-xs italic" style={{ color: 'var(--text-muted)' }}>{notice}</p>
           )}
           {state.empty ? (
-            <p className="text-sm italic" style={{ color: 'var(--text-muted)' }}>{notice}</p>
+            <p className="text-sm italic" style={{ color: 'var(--text-muted)' }}>{t('common.emptyContent')}</p>
           ) : (
             <RichContent
               className="rich-content text-sm md:text-base"

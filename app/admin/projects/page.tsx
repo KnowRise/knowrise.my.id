@@ -263,8 +263,6 @@ export default function ProjectsAdmin() {
                                   saveChanges(p.id, {
                                     description: p.description,
                                     description_format: p.description_format,
-                                    description_en: p.description_en,
-                                    description_en_format: p.description_en_format,
                                   });
                                 }
                               }}
@@ -296,8 +294,6 @@ export default function ProjectsAdmin() {
                               onBlur={(e) => {
                                 if (!e.currentTarget.contains(e.relatedTarget as Node)) {
                                   saveChanges(p.id, {
-                                    description: p.description,
-                                    description_format: p.description_format,
                                     description_en: p.description_en,
                                     description_en_format: p.description_en_format,
                                   });
@@ -350,7 +346,21 @@ export default function ProjectsAdmin() {
                                 <select
                                   className="w-full px-2 py-1.5 rounded border bg-transparent text-sm md:text-xs mt-1" style={{ borderColor: 'var(--input-border)' }}
                                   value={p.translation_status ?? 'none'}
-                                  onChange={e => { const value = e.target.value as TranslationStatus; setProjects(projects.map(x => x.id === p.id ? {...x, translation_status: value} : x)); saveChanges(p.id, { translation_status: value }); }}
+                                  onChange={e => {
+                                    const value = e.target.value as TranslationStatus;
+                                    if (value === 'published') {
+                                      const missing: string[] = [];
+                                      if (!p.title_en?.trim()) missing.push('English title');
+                                      if (!p.description_en?.trim()) missing.push('English description');
+                                      if (missing.length > 0) {
+                                        setToast({ msg: `Cannot publish: ${missing.join(', ')} is empty.`, type: 'error' });
+                                        setTimeout(() => setToast({ msg: '', type: null }), 3000);
+                                        return;
+                                      }
+                                    }
+                                    setProjects(projects.map(x => x.id === p.id ? {...x, translation_status: value} : x));
+                                    saveChanges(p.id, { translation_status: value });
+                                  }}
                                 >
                                   <option value="none">None (show Indonesian)</option>
                                   <option value="draft">Draft</option>

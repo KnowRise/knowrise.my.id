@@ -12,6 +12,22 @@ sebagai backend dan CMS. Seluruh konten dikelola dari panel admin
 - **Tailwind CSS v4** — token warna lewat CSS variable, ada mode dark/light
 - **marked** — render Markdown untuk bio dan isi artikel
 
+## Internasionalisasi
+
+Situs memakai dua locale: Indonesia (tanpa prefix) dan Inggris (`/en`).
+
+- **Profile, Work Experience, Education** tidak memakai status terjemahan.
+  Setiap field dipilih sendiri-sendiri: versi Inggris dipakai kalau ada,
+  kalau tidak fallback ke Indonesia. Field yang fallback ditampilkan lewat
+  pesan singkat, bukan menyembunyikan seluruh konten.
+- **Blog, Project, HKI** memakai `translation_status`. Versi Inggris hanya
+  tampil, ikut pencarian, dan bisa diakses lewat slug kalau statusnya
+  `published`. Draft Inggris tidak pernah bocor ke halaman publik.
+- Admin menolak menyimpan status `published` kalau field Inggris wajib masih
+  kosong.
+- Migration `20261202000000_drop_profile_work_education_translation_status.sql`
+  menghapus `translation_status` dari tiga tabel yang tidak lagi memakainya.
+
 ## Menjalankan secara lokal
 
 ```bash

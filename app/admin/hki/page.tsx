@@ -306,8 +306,6 @@ export default function HkiAdmin() {
                                 saveChanges(item.id, {
                                   description: item.description,
                                   description_format: item.description_format,
-                                  description_en: item.description_en,
-                                  description_en_format: item.description_en_format,
                                 });
                               }
                             }}
@@ -329,8 +327,6 @@ export default function HkiAdmin() {
                             onBlur={(e) => {
                               if (!e.currentTarget.contains(e.relatedTarget as Node)) {
                                 saveChanges(item.id, {
-                                  description: item.description,
-                                  description_format: item.description_format,
                                   description_en: item.description_en,
                                   description_en_format: item.description_en_format,
                                 });
@@ -351,7 +347,23 @@ export default function HkiAdmin() {
                           <label className={labelCls}>Translation Status</label>
                           <select className={inputCls} style={{ borderColor: 'var(--input-border)' }}
                             value={item.translation_status ?? 'none'}
-                            onChange={e => { const value = e.target.value as TranslationStatus; patch(item.id, 'translation_status', value); saveChanges(item.id, { translation_status: value }); }}>
+                            onChange={e => {
+                              const value = e.target.value as TranslationStatus;
+                              if (value === 'published') {
+                                const missing: string[] = [];
+                                if (!item.title_en?.trim()) missing.push('English title');
+                                if (item.description?.trim() && !item.description_en?.trim()) missing.push('English description');
+                                if (item.status?.trim() && !item.status_en?.trim()) missing.push('English status');
+                                if (item.holder?.trim() && !item.holder_en?.trim()) missing.push('English holder');
+                                if (missing.length > 0) {
+                                  setToast({ msg: `Cannot publish: ${missing.join(', ')} is empty.`, type: 'error' });
+                                  setTimeout(() => setToast({ msg: '', type: null }), 3000);
+                                  return;
+                                }
+                              }
+                              patch(item.id, 'translation_status', value);
+                              saveChanges(item.id, { translation_status: value });
+                            }}>
                             <option value="none">None (show Indonesian)</option>
                             <option value="draft">Draft</option>
                             <option value="published">Published</option>

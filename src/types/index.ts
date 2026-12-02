@@ -24,7 +24,6 @@ export interface WorkExperience {
   company_en: string | null;
   description_en: string | null;
   description_en_format: ContentFormat;
-  translation_status: TranslationStatus;
   sort_order: number;
   created_at: string | null;
 }
@@ -41,7 +40,6 @@ export interface Education {
   institution_en: string | null;
   description_en: string | null;
   description_en_format: ContentFormat;
-  translation_status: TranslationStatus;
   sort_order: number;
   created_at: string | null;
 }
@@ -108,7 +106,6 @@ export interface Profile {
   tagline_en: string | null;
   bio_en: string | null;
   bio_en_format: ContentFormat;
-  translation_status: TranslationStatus;
   photo_url: string | null;
   cv_url: string | null;
   instagram_url: string | null;

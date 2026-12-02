@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { supabase } from '../lib/supabase';
 import { useLocale } from '../context/LocaleContext';
-import { dateLocale, localizePath } from '../lib/i18n';
+import { dateLocale, localizePath, translationNotice } from '../lib/i18n';
 import { blogTranslationState, localizeBlog } from '../lib/localized';
 import { estimateReadTime, renderRichContent } from '../lib/content';
 import RichContent from '../components/RichContent';
@@ -34,6 +34,7 @@ export default function BlogDetail({ slug }: { slug: string }) {
           .from('blogs')
           .select('*')
           .eq('is_published', true)
+          .eq('translation_status', 'published')
           .eq('slug_en', slug)
           .maybeSingle();
         data = byEnSlug;
@@ -94,11 +95,7 @@ export default function BlogDetail({ slug }: { slug: string }) {
     : null;
   const notice = state.empty
     ? null
-    : state.missing === 'id'
-      ? t('blog.fallbackId')
-      : state.missing === 'en'
-        ? t('blog.fallback')
-        : null;
+    : translationNotice(locale, state.missing, state.missingFields, t);
   const readTime = state.empty ? null : estimateReadTime(view.content, view.content_format);
   const htmlContent = state.empty ? '' : renderRichContent(view.content, view.content_format);
 

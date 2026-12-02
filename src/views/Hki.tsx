@@ -10,7 +10,7 @@ import { useStoredState } from '../hooks/useStoredState';
 import { GRID_COLUMN_OPTIONS, gridClass, type GridColumns } from '../lib/grid';
 import { supabase } from '../lib/supabase';
 import { useLocale } from '../context/LocaleContext';
-import { dateLocale, type MessageKey } from '../lib/i18n';
+import { dateLocale, translationNotice, type MessageKey } from '../lib/i18n';
 import { hkiTranslationState, localizeHki } from '../lib/localized';
 import { renderRichContent } from '../lib/content';
 import RichContent from '../components/RichContent';
@@ -51,7 +51,17 @@ export default function Hki() {
       const term = debounced.trim();
       if (term) {
         const esc = term.replace(/[%_]/g, (m) => '\\' + m);
-        query = query.or(`title.ilike.%${esc}%,title_en.ilike.%${esc}%,type.ilike.%${esc}%,status.ilike.%${esc}%,status_en.ilike.%${esc}%,holder.ilike.%${esc}%,holder_en.ilike.%${esc}%,description.ilike.%${esc}%,description_en.ilike.%${esc}%`);
+        query = query.or([
+          `title.ilike.%${esc}%`,
+          `type.ilike.%${esc}%`,
+          `status.ilike.%${esc}%`,
+          `holder.ilike.%${esc}%`,
+          `description.ilike.%${esc}%`,
+          `and(translation_status.eq.published,title_en.ilike.%${esc}%)`,
+          `and(translation_status.eq.published,status_en.ilike.%${esc}%)`,
+          `and(translation_status.eq.published,holder_en.ilike.%${esc}%)`,
+          `and(translation_status.eq.published,description_en.ilike.%${esc}%)`,
+        ].join(','));
       }
       const { data, count } = await query.order('sort_order', { ascending: true }).range(pg.from, pg.to);
       setItems((data || []) as HkiEntry[]);
@@ -98,11 +108,7 @@ export default function Hki() {
             const state = hkiTranslationState(item, locale);
             const notice = state.empty
               ? t('hki.emptyContent')
-              : state.missing === 'id'
-                ? t('hki.fallbackId')
-                : state.missing === 'en'
-                  ? t('hki.fallback')
-                  : null;
+              : translationNotice(locale, state.missing, state.missingFields, t);
             return (
               <div
                 key={item.id}

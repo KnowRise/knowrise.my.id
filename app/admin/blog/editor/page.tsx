@@ -64,6 +64,18 @@ function BlogEditorContent() {
        return;
     }
 
+    if ((post.translation_status ?? 'none') === 'published') {
+       const missing: string[] = [];
+       if (!post.title_en?.trim()) missing.push('English title');
+       if (!post.slug_en?.trim()) missing.push('English slug');
+       if (!post.content_en?.trim()) missing.push('English content');
+       if (!post.excerpt_en?.trim()) missing.push('English excerpt');
+       if (missing.length > 0) {
+          setToast({ msg: `Cannot publish: ${missing.join(', ')} is empty.`, type: 'error' });
+          return;
+       }
+    }
+
     setSaving(true);
     setToast({ msg: 'Saving post...', type: 'loading' });
 
@@ -143,7 +155,8 @@ function BlogEditorContent() {
               Publish immediately?
             </label>
             <button
-              onClick={handleSave}
+              type="submit"
+              form="blog-editor-form"
               disabled={saving}
               className="flex items-center gap-2 px-6 py-2.5 rounded-lg text-sm bg-(--btn-active) text-(--btn-active-text) hover:opacity-90 font-bold transition-opacity disabled:opacity-50"
             >
@@ -153,7 +166,7 @@ function BlogEditorContent() {
          </div>
       </header>
 
-      <form onSubmit={handleSave} className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <form id="blog-editor-form" onSubmit={handleSave} className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
          {/* Left Col: Content */}
          <div className="lg:col-span-2 space-y-6">
